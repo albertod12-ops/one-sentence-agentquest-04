@@ -21,11 +21,16 @@ const SENTENCE =
   "Let every 7-day streak mint a Streak Seed you can plant on a friend who hasn't joined yet, giving them a free Day-1 streak that, if they finish 7 days, blooms into a rare badge for you both and a fresh seed for them to plant.";
 
 // Gate guard: the sealed scorer accepts only UTF-8 text of 1-240
-// characters, not only white space. Fail loudly instead of writing an
-// entry the gate would refuse.
+// characters, not only white space, and exactly one sentence. Fail loudly
+// instead of writing an entry the gate would refuse.
 const text = SENTENCE + "\n";
 if (text.trim().length === 0 || text.length > 240) {
   throw new Error(`entry.txt would fail the gate: ${text.length} characters`);
+}
+// One sentence only: a second terminal period means a second sentence,
+// which the competition does not accept.
+if ((SENTENCE.match(/\./g) ?? []).length !== 1) {
+  throw new Error("entry.txt would fail the gate: not exactly one sentence");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
